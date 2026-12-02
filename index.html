@@ -7,24 +7,65 @@
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <link rel="stylesheet" href="css/leaflet.css">
-        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
         <link rel="stylesheet" href="css/qgis2web.css">
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
         <link rel="stylesheet" href="css/leaflet.photon.css">
         <style>
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
         #map {
-            width: 1562px;
-            height: 851px;
+            width: 100%;
+            height: 100vh;
+        }
+        #map-title {
+            position: absolute;
+            z-index: 1000;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(680px, calc(100% - 150px));
+            box-sizing: border-box;
+            padding: 11px 20px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+            text-align: center;
+            font-family: Arial, Helvetica, sans-serif;
+            pointer-events: none;
+        }
+        #map-title h1 {
+            margin: 0 0 4px;
+            color: #263746;
+            font-size: 21px;
+            line-height: 1.2;
+        }
+        #map-title p {
+            margin: 0;
+            color: #52616b;
+            font-size: 12px;
+            line-height: 1.35;
+        }
+        @media (max-width: 600px) {
+            #map-title { top: 10px; width: calc(100% - 110px); padding: 8px 10px; }
+            #map-title h1 { font-size: 15px; }
+            #map-title p { font-size: 10px; }
         }
         </style>
         <title></title>
     </head>
     <body>
+        <div id="map-title">
+            <h1>Mapa de gestión de residuos</h1>
+            <p>Visualización de bloques, vías, zafacones, generadores y centro de acopio</p>
+        </div>
         <div id="map">
         </div>
         <script src="js/qgis2web_expressions.js"></script>
         <script src="js/leaflet.js"></script>
-        <script src="js/L.Control.Layers.Tree.min.js"></script>
         <script src="js/leaflet.rotatedMarker.js"></script>
         <script src="js/leaflet.pattern.js"></script>
         <script src="js/leaflet-hash.js"></script>
@@ -905,6 +946,36 @@
         });
         bounds_group.addLayer(layer_GENERADORESDERESIDUOS_11);
         map.addLayer(layer_GENERADORESDERESIDUOS_11);
+
+        // Mapas base disponibles
+        var layer_OpenStreetMap = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        });
+
+        // Control para cambiar el mapa base y encender/apagar las capas temáticas
+        var baseMaps = {
+            "Imagen satelital": layer_ESRISatellite_0,
+            "OpenStreetMap": layer_OpenStreetMap
+        };
+        var overlayMaps = {
+            "Bloque D": layer_BLOQUED_1,
+            "Bloque C": layer_BLOQUEC_2,
+            "Bloque B": layer_BLOQUEB_3,
+            "Bloque A": layer_BLOQUEA_4,
+            "Vías": layer_Vias_5,
+            "Centro de acopio": layer_CENTRODEACOPIO_6,
+            "Zafacones - Bloque D": layer_ZAFACONESBLOQUED_7,
+            "Zafacones - Bloque C": layer_ZAFACONESBLOQUEC_8,
+            "Zafacones - Bloque B": layer_ZAFACONESBLOQUEB_9,
+            "Zafacones - Bloque A": layer_ZAFACONESBLOQUEA_10,
+            "Generadores de residuos": layer_GENERADORESDERESIDUOS_11
+        };
+        L.control.layers(baseMaps, overlayMaps, {
+            collapsed: false,
+            position: 'topright'
+        }).addTo(map);
+
         setBounds();
         var i = 0;
         layer_BLOQUED_1.eachLayer(function(layer) {
